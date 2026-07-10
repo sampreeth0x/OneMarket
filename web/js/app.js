@@ -3,8 +3,10 @@
 // served from the web root (http://localhost/) or a subfolder (http://localhost/shoplab/).
 const HERE = location.pathname.replace(/[^/]*$/, '');
 const PHP  = HERE + 'php';
-// Node API runs on port 3000. Override per-env if needed:
-const API  = (localStorage.getItem('apiBase') || 'http://localhost:3000') + '/api';
+// Node API runs on port 3000 on the SAME host as the web pages, so we derive the host
+// automatically (works when accessed via localhost, a LAN IP, or a domain name).
+// Override per-env if needed: localStorage.setItem('apiBase','http://1.2.3.4:3000')
+const API  = (localStorage.getItem('apiBase') || ('http://' + location.hostname + ':3000')) + '/api';
 
 // ============ AUTH ============
 function headers(extra={}) {
