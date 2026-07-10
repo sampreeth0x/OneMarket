@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop — ShopLab</title>
+<link rel=stylesheet href=css/style.css>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel=stylesheet"></head>
+<body>
+<div id="site-header"></div>
+<div class="shop">
+  <aside class="filters">
+    <h3>Filters</h3>
+    <div class="grp"><b style="font-size:13px">Category</b>
+      <label><input type=radio name=cat value=0 checked onchange="apply()"> All</label>
+      <label><input type=radio name=cat value=1 onchange="apply()"> Electronics</label>
+      <label><input type=radio name=cat value=2 onchange="apply()"> Books</label>
+      <label><input type=radio name=cat value=3 onchange="apply()"> Clothing</label>
+      <label><input type=radio name=cat value=4 onchange="apply()"> Home</label>
+      <label><input type=radio name=cat value=5 onchange="apply()"> Toys</label>
+    </div>
+    <div class="grp"><b style="font-size:13px">Customer Rating</b>
+      <label><input type=radio name=rating value=0 checked onchange="apply()"> Any</label>
+      <label><input type=radio name=rating value=4 onchange="apply()"> ★★★★ & up</label>
+      <label><input type=radio name=rating value=3 onchange="apply()"> ★★★ & up</label>
+    </div>
+    <div class="grp"><b style="font-size:13px">Max Price (₹)</b>
+      <div class="pr"><input id=minp type=number placeholder=min> <input id=maxp type=number placeholder=max></div>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="apply()">Apply Price</button>
+    </div>
+    <div class="grp"><b style="font-size:13px">🔐 Security note</b>
+      <small style="color:var(--muted);font-size:12px;line-height:1.5">This shop search endpoint is SQL-injection vulnerable. Try the search box with <code>' UNION SELECT id,username,password,email,role,address FROM users -- </code></small>
+    </div>
+  </aside>
+  <div>
+    <div class="toolbar">
+      <div class="cnt" id="cnt">Loading…</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:13px;color:var(--muted)">Sort:</label>
+        <select id=sort onchange="apply()">
+          <option value=feat>Featured</option>
+          <option value=price-asc>Price: Low to High</option>
+          <option value=price-desc>Price: High to Low</option>
+          <option value=rating>Rating</option>
+          <option value=reviews>Popularity</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+<div id="site-footer"></div>
+<script src=js/app.js></script>
+<script>
+let ALL=[];
+const params=new URLSearchParams(location.search);
+async function init(){
+  renderHeader('shop.html'); renderFooter();
+  ALL=await (await fetch(API+'/products')).json();
+  if(params.get('cat')) document.querySelector(`input[name=cat][value="${params.get('cat')}"]`).checked=true;
+  if(params.get('q')) document.getElementById('searchInput').value=params.get('q');
+  apply();
+}
+function apply(){
+  let list=ALL.slice();
+  const cat=+document.querySelector('input[name=cat]:checked').value;
+  const rating=+document.querySelector('input[name=rating]:checked').value;
+  const min=+document.getElementById('minp').value||0, max=+document.getElementById('maxp').value||Infinity;
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  if(cat) list=list.filter(p=>p.category_id==cat);
+  if(rating) list=list.filter(p=>fakeRating(p)>=rating);
+  list=list.filter(p=>p.price>=min && p.price<=max);
+  if(q) list=list.filter(p=>p.name.toLowerCase().includes(q));
+  const sort=document.getElementById('sort').value;
+  if(sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+  else if(sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+  else if(sort==='rating') list.sort((a,b)=>fakeRating(b)-fakeRating(a));
+  else if(sort==='reviews') list.sort((a,b)=>fakeReviews(b)-fakeReviews(a));
+  document.getElementById('cnt').textContent=`Showing ${list.length} result${list.length!==1?'s':''}`;
+  document.getElementById('grid').innerHTML=list.length?list.map(productCard).join(''):'<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div><h2>No products found</h2></div>';
+}
+init();
+</script></body></html>

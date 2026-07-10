@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShopLab — Online Shopping for Electronics, Books, Clothing & More</title>
+<link rel=stylesheet href=css/style.css>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel=stylesheet"></head>
+<body>
+<div id="site-header"></div>
+
+<div class="hero">
+  <div class="track" id="track"></div>
+</div>
+
+<div class="trust">
+  <div class="t"><span class="ic">🚚</span><div><b>Free Delivery</b><small>On all orders</small></div></div>
+  <div class="t"><span class="ic">↩️</span><div><b>7-Day Returns</b><small>No questions asked</small></div></div>
+  <div class="t"><span class="ic">🔒</span><div><b>Secure Pay</b><small>100% protected</small></div></div>
+  <div class="t"><span class="ic">⭐</span><div><b>Top Rated</b><small>4.8/5 by 50k+</small></div></div>
+</div>
+
+<div class="cats" id="cats"></div>
+
+<section class="block" id="deals">
+  <div class="sec-head">
+    <div class="deal-head"><h2>🔥 Today's Deals</h2><div class="timer" id="timer"></div></div>
+    <a class="more" href="shop.html">See all →</a>
+  </div>
+  <div class="sec-body"><div class="grid" id="grid"></div></div>
+</section>
+
+<section class="block">
+  <div class="sec-head"><h2>⭐ Bestsellers</h2><a class="more" href="shop.html">Explore →</a></div>
+  <div class="sec-body"><div class="grid" id="best"></div></div>
+</section>
+
+<div id="site-footer"></div>
+<script src=js/app.js></script>
+<script>
+const SLIDES=[
+  {eyebrow:'MEGA SAVING DAYS',title:'Up to 80% off Electronics',sub:'Laptops, headphones, accessories & more. Limited time only.',img:'https://loremflickr.com/1400/500/laptop,electronics?lock=10'},
+  {eyebrow:'NEW ARRIVALS',title:'Fresh Tech, Fresh Style',sub:'Discover the latest gadgets and bestsellers landing now.',img:'https://loremflickr.com/1400/500/gadgets,technology?lock=11'},
+  {eyebrow:'FREE DELIVERY, ALWAYS',title:'On Millions of Items',sub:'Get it fast — delivered to your door at no extra cost.',img:'https://loremflickr.com/1400/500/shopping,delivery?lock=12'}
+];
+let si=0;
+function renderHero(){ const s=SLIDES[si];
+  document.getElementById('track').innerHTML=`
+    <div class="slide" style="background-image:url('${s.img}')"><div class="ct"><span class="eyebrow">${s.eyebrow}</span><h1>${s.title}</h1><p>${s.sub}</p><button class="btn btn-orange btn-lg" onclick="document.getElementById('deals').scrollIntoView({behavior:'smooth'})">Shop Deals →</button></div></div>
+    <div class="arrows"><button class="prev" onclick="hero(si-1)">‹</button><button class="next" onclick="hero(si+1)">›</button></div>
+    <div class="dots">${SLIDES.map((_,i)=>`<i class="${i===si?'on':''}" onclick="hero(${i})"></i>`).join('')}</div>`;
+}
+function hero(i){ si=(i+SLIDES.length)%SLIDES.length; renderHero(); }
+setInterval(()=>hero(si+1),5500);
+const CATS=[{n:'Electronics',e:'💻',img:'https://loremflickr.com/400/300/laptop?lock=21'},{n:'Books',e:'📚',img:'https://loremflickr.com/400/300/books?lock=22'},{n:'Clothing',e:'👕',img:'https://loremflickr.com/400/300/fashion?lock=23'},{n:'Home & Kitchen',e:'☕',img:'https://loremflickr.com/400/300/kitchen?lock=24'}];
+document.getElementById('cats').innerHTML=CATS.map((c,i)=>`
+  <a class="cat-tile" href="shop.html?cat=${i+1}"><div class="pic" style="background-image:url('${c.img}')"></div><div class="in"><h3>${c.n}</h3><a>Shop now →</a></div></a>`).join('');
+
+// deal countdown
+let endT=(Date.now()/1000|0)+8*3600+23*60; // ~8h
+function tick(){ const d=Math.max(0,endT-(Date.now()/1000|0)); const h=(d/3600|0),m=(d%3600/60|0),s=(d%60|0);
+  document.getElementById('timer').innerHTML=`<b>${String(h).padStart(2,'0')}</b>:<b>${String(m).padStart(2,'0')}</b>:<b>${String(s).padStart(2,'0')}</b>`; }
+tick(); setInterval(tick,1000);
+
+const params=new URLSearchParams(location.search);
+async function init(){
+  renderHeader('index.html'); renderFooter();
+  const ps=await (await fetch(API+'/products')).json();
+  let list=ps;
+  if(params.get('q')) list=await (await fetch(API+'/search?q='+encodeURIComponent(params.get('q')))).json();
+  else if(params.get('cat')) list=ps.filter(p=>p.category_id==params.get('cat'));
+  document.getElementById('grid').innerHTML=Array.isArray(list)?list.slice(0,8).map(productCard).join(''):'<p>No results.</p>';
+  document.getElementById('best').innerHTML=ps.slice().sort((a,b)=>fakeReviews(b)-fakeReviews(a)).slice(0,4).map(productCard).join('');
+}
+init();
+</script></body></html>

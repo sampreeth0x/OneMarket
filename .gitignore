@@ -1,0 +1,8 @@
+node_modules/
+npm-debug.log
+.DS_Store
+Thumbs.db
+*.log
+# Keep the uploads folder but ignore uploaded files
+web/uploads/*
+!web/uploads/.gitkeep

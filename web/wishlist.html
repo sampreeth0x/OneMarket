@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Wishlist — ShopLab</title>
+<link rel=stylesheet href=css/style.css></head>
+<body>
+<div id="site-header"></div>
+<section class="block"><div class="sec-head"><h2>♡ Your Wishlist</h2><a class="more" href="shop.html">Continue shopping →</a></div>
+<div class="sec-body"><div class="grid" id="grid"></div></div></section>
+<div id="site-footer"></div>
+<script src=js/app.js></script>
+<script>
+async function load(){
+  renderHeader('index.html'); renderFooter();
+  if(!isLoggedIn()) return document.getElementById('grid').innerHTML='<div class="empty" style="grid-column:1/-1">Please <a href="login.html">login</a> first.</div>';
+  const w=await (await fetch(API+'/wishlist',{headers:headers()})).json();
+  document.getElementById('grid').innerHTML=w.length?w.map(productCard).join(''):'<div class="empty" style="grid-column:1/-1"><div class="big">♡</div><h2>Your wishlist is empty</h2><p><a href="shop.html">Find something you love →</a></p></div>';
+}
+load();
+</script></body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product — ShopLab</title>
+<link rel=stylesheet href=css/style.css>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel=stylesheet"></head>
+<body>
+<div id="site-header"></div>
+<div class="pdetail" id="pdetail"></div>
+<div class="reviews">
+  <div class="list"><h2 style="font-size:20px;margin-bottom:14px">Customer Reviews</h2><div id="dist"></div><div id="reviews"></div>
+    <h3 style="margin:18px 0 8px">Write a review <span class="tag orange">XSS vulnerable</span></h3>
+    <form onsubmit="addReview(event)">
+      <div class="field"><label>Your name</label><input name=username required></div>
+      <div class="field"><label>Rating</label><select name=rating><option value=5>★★★★★ (5)</option><option value=4>★★★★ (4)</option><option value=3>★★★ (3)</option><option value=2>★★ (2)</option><option value=1>★ (1)</option></select></div>
+      <div class="field"><label>Comment <small style="color:var(--muted)">try XSS: <code>&lt;img src=x onerror=alert(1)&gt;</code></small></label><textarea name=comment rows=3></textarea></div>
+      <button class="btn btn-orange">Post Review</button>
+    </form>
+  </div>
+  <div class="form"><h3 style="margin-bottom:10px">Buy it with</h3><div id="rel"></div>
+    <hr style="margin:14px 0;border:none;border-top:1px solid var(--line)">
+    <div style="font-size:13px;color:var(--muted);line-height:1.6">🔒 <b>Secure transaction</b><br>Ships from and sold by ShopLab.<br><span style="color:var(--green)">In stock</span> · 7-day returns</div>
+  </div>
+</div>
+<div id="site-footer"></div>
+<script src=js/app.js></script>
+<script>
+const id=new URLSearchParams(location.search).get('id');
+let prod=null, qty=1;
+async function load(){
+  renderHeader('index.html'); renderFooter();
+  prod=await (await fetch(API+'/product/'+id)).json();
+  if(prod.error) return document.getElementById('pdetail').innerHTML='<div class="empty">Product not found</div>';
+  const r=fakeRating(prod), rc=fakeReviews(prod), {list,off}=priceCalc(prod);
+  document.getElementById('pdetail').innerHTML=`
+    <div class="gallery"><div class="big" id="big">${imgHTML(prod,600,600)}</div>
+      <div class="thumbs"><div class="on" onclick="setImg(this,0)">${imgHTML(prod,60,60)}</div><div onclick="setImg(this,1)">${imgHTML(prod,60,60)}</div><div onclick="setImg(this,2)">${imgHTML(prod,60,60)}</div></div></div>
+    <div class="info">
+      <h1>${prod.name}</h1>
+      <div class="rate">${starsHTML(r)} <span style="color:var(--link)">${rc} ratings</span> <span style="color:var(--green);font-size:13px">● In stock</span></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+      <span class="price">₹${prod.price}</span> <span class="strike">₹${list}</span> <span class="off">${off}% off</span>
+      <div class="stock">FREE delivery</div>
+      <p class="desc">${prod.description||''}</p>
+      <div class="meta">Category: <b>${['','Electronics','Books','Clothing','Home','Toys'][prod.category_id]||'General'}</b> · Brand: ShopLab</div>
+      <div class="abt"><h3>About this item</h3><ul><li>Genuine product with full warranty</li><li>7-day easy returns & replacements</li><li>Fast & free delivery to your door</li><li>Bank offers available at checkout</li></ul></div>
+    </div>
+    <div class="buy">
+      <div class="price">₹${prod.price}</div>
+      <div style="font-size:13px;color:var(--muted)"><span class="strike">₹${list}</span> · <span class="off">${off}% off</span></div>
+      <div class="stock">In Stock</div>
+      <div class="qty"><button onclick="q(-1)">−</button><span id="qty">1</span><button onclick="q(1)">+</button></div>
+      <button class="btn btn-yellow btn-block" onclick="addCartQty()">Add to Cart</button>
+      <button class="btn btn-orange btn-block" onclick="buyNow()">Buy Now</button>
+      <button class="btn btn-ghost btn-block" onclick="addWish(${prod.id})">♡ Add to Wishlist</button>
+      <hr style="margin:14px 0;border:none;border-top:1px solid var(--line)">
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">🔒 Secure transaction · 🚚 Ships from ShopLab · 🏷️ Sold by ShopLab</div>
+    </div>`;
+  loadReviews(); loadRel();
+}
+function setImg(el,n){ document.querySelectorAll('.thumbs div').forEach(d=>d.classList.remove('on')); el.classList.add('on');
+  document.getElementById('big').innerHTML=imgHTML(prod,600,600); }
+function q(n){ qty=Math.max(1,qty+n); document.getElementById('qty').textContent=qty; }
+async function addCartQty(){ if(!isLoggedIn()) return location='login.html';
+  await fetch(API+'/cart/add',{method:'POST',headers:headers(),body:JSON.stringify({product_id:id,quantity:qty})}); toast('Added to cart'); updateCartCount(); refreshDrawer(); }
+async function buyNow(){ if(!isLoggedIn()) return location='login.html';
+  await fetch(API+'/cart/add',{method:'POST',headers:headers(),body:JSON.stringify({product_id:id,quantity:qty})}); location='checkout.html'; }
+async function loadReviews(){
+  const revs=await (await fetch(PHP+'/reviews.php?product_id='+id)).json();
+  const dist=[5,4,3,2,1].map(s=>{ const c=revs.filter(r=>+r.rating===s).length; return {s,c,p:revs.length?c/revs.length*100:0}; });
+  const avg=revs.length?revs.reduce((a,b)=>a+(+b.rating),0)/revs.length:fakeRating(prod);
+  document.getElementById('dist').innerHTML=`
+    <div class="dist"><div class="avg"><div class="big">${avg.toFixed(1)}</div>${starsHTML(avg)}<div style="font-size:12px;color:var(--muted)">${revs.length||fakeReviews(prod)} ratings</div></div>
+    <div class="bars">${dist.map(d=>`<div class="bar"><span class="l">${d.s}★</span><div class="track"><i style="width:${d.p}%"></i></div><span style="width:34px;text-align:right">${d.c}</span></div>`).join('')}</div></div>`;
+  document.getElementById('reviews').innerHTML=revs.length?revs.map(x=>`
+    <div class="review"><div class="who"><span class="av">${(x.username||'?')[0].toUpperCase()}</span>${x.username} <span class="tag blue">Verified Buyer</span></div>
+      <div class="stars">${'★'.repeat(+x.rating)}${'☆'.repeat(5-+x.rating)}</div>
+      <div class="body">${x.comment}</div></div>`).join(''):'<p style="color:var(--muted);padding:10px 0">No reviews yet. Be the first — or inject some XSS 😈</p>';
+}
+async function loadRel(){
+  const ps=await (await fetch(API+'/products')).json();
+  const rel=ps.filter(p=>p.category_id===prod.category_id && p.id!=prod.id).slice(0,3);
+  document.getElementById('rel').innerHTML=rel.map(p=>`<div style="display:flex;gap:10px;padding:8px 0;align-items:center;cursor:pointer" onclick="go(${p.id})">${imgHTML(p,50,50)}<div style="flex:1"><div style="font-size:13px;font-weight:600">${p.name}</div><div style="color:var(--price);font-weight:700">₹${p.price}</div></div></div>`).join('')||'<p style="color:var(--muted)">No related items.</p>';
+}
+async function addReview(e){ e.preventDefault(); const f=e.target;
+  await fetch(PHP+'/reviews.php',{method:'POST',headers:headers(),body:JSON.stringify({product_id:id,username:f.username.value,rating:f.rating.value,comment:f.comment.value})});
+  f.reset(); toast('Review posted'); loadReviews(); }
+load();
+</script></body></html>

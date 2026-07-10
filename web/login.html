@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign In — ShopLab</title>
+<link rel=stylesheet href=css/style.css></head>
+<body>
+<div id="site-header"></div>
+<div class="auth-wrap">
+  <div class="auth">
+    <h2>Sign in</h2>
+    <p class="sub">Welcome back to ShopLab</p>
+    <form onsubmit="login(event)">
+      <div class="field"><label>Email or username</label><input id="u" placeholder="username" required></div>
+      <div class="field"><label>Password</label><input id="p" type=password placeholder="password" required></div>
+      <button class="btn btn-orange btn-block btn-lg" type=submit>Continue</button>
+    </form>
+    <div class="hint">🧪 <b>Lab accounts:</b><br><code>sam / password</code> · <code>priya / priya123</code> · <code>admin / admin123</code><br><br>💀 <b>SQL injection:</b> username = <code>admin'#</code> , password = anything</div>
+    <p style="margin-top:18px;text-align:center;font-size:13px">New to ShopLab? <a href="login.html">Create your account</a></p>
+  </div>
+</div>
+<div id="site-footer"></div>
+<script src=js/app.js></script>
+<script>
+renderHeader('index.html'); renderFooter();
+async function login(e){ e.preventDefault();
+  const r=await fetch(API+'/login',{method:'POST',headers:headers(),body:JSON.stringify({username:u.value,password:p.value})});
+  const d=await r.json(); if(d.error) return toast(d.error);
+  setUser(d.user); toast('Welcome, '+d.user.username); setTimeout(()=>location='index.html',700);
+}
+</script></body></html>

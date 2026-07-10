@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Account — ShopLab</title>
+<link rel=stylesheet href=css/style.css></head>
+<body>
+<div id="site-header"></div>
+<div class="dash"><div class="side" id="side"></div><div class="content" id="content"></div></div>
+<div id="site-footer"></div>
+<script src=js/app.js></script>
+<script>
+const TAB=new URLSearchParams(location.search).get('tab')||'profile';
+let profile=null;
+async function load(){
+  renderHeader('index.html'); renderFooter();
+  if(!isLoggedIn()) return location='login.html';
+  profile=await (await fetch(API+'/profile',{headers:headers()})).json();
+  if(profile.error) return location='login.html';
+  const name=profile.username;
+  document.getElementById('side').innerHTML=`
+    <div class="uhead"><div class="av">${name[0].toUpperCase()}</div><b>${name}</b><small>${profile.role}</small></div>
+    <a href="dashboard.html?tab=profile" class="${TAB==='profile'?'active':''}">👤 Your Profile</a>
+    <a href="dashboard.html?tab=orders" class="${TAB==='orders'?'active':''}">📦 Your Orders</a>
+    <a href="wishlist.html">♡ Your Wishlist</a>
+    <a href="cart.html">🛒 Your Cart</a>
+    <a href="dashboard.html?tab=address" class="${TAB==='address'?'active':''}">🏠 Saved Addresses</a>
+    <a href="dashboard.html?tab=pay" class="${TAB==='pay'?'active':''}">💳 Payment Methods</a>
+    <a href="dashboard.html?tab=security" class="${TAB==='security'?'active':''}">🔐 Security (vuln)</a>
+    <a href="php/upload.php">📷 Profile Photo</a>
+    <hr style="border:none;border-top:1px solid var(--line);margin:8px 0"><a href="#" onclick="logout();return false">Sign out</a>`;
+  if(TAB==='profile') profileTab();
+  else if(TAB==='orders') ordersTab();
+  else if(TAB==='address') addressTab();
+  else if(TAB==='pay') payTab();
+  else if(TAB==='security') securityTab();
+}
+function profileTab(){
+  document.getElementById('content').innerHTML=`
+    <h2 style="margin-bottom:16px">Your Profile</h2>
+    <div class="kvs">
+      <div class="kv"><span class="ic">🆔</span><div class="v">#${profile.id}</div><div class="l">User ID</div></div>
+      <div class="kv"><span class="ic">🎭</span><div class="v">${profile.role}</div><div class="l">Role</div></div>
+      <div class="kv"><span class="ic">📧</span><div class="v" style="font-size:16px">${(profile.email||'—')}</div><div class="l">Email</div></div>
+    </div>
+    <h3 style="margin:16px 0 10px">Profile details</h3>
+    <table><tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Username</td><td>${profile.username}</td></tr>
+      <tr><td>Email</td><td>${profile.email||'—'}</td></tr>
+      <tr><td>Role</td><td><span class="tag ${profile.role==='admin'?'orange':'blue'}">${profile.role}</span></td></tr>
+      <tr><td>Address</td><td>${profile.address||'—'}</td></tr></table>
+    <p style="color:var(--muted);font-size:12px;margin-top:14px">🔒 Profile editing is disabled in the lab build.</p>`;
+}
+async function ordersTab(){
+  const o=await (await fetch(API+'/orders',{headers:headers()})).json();
+  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:16px">Your Orders</h2>
+    ${o.length?`<table><tr><th>Order</th><th>Status</th><th>Total</th><th>Ship to</th></tr>
+      ${o.map(x=>`<tr><td>#${x.id}</td><td><span class="tag ${x.status==='Delivered'?'green':'orange'}">${x.status}</span></td><td>₹${x.total}</td><td>${x.address}</td></tr>`).join('')}</table>`:'<div class="empty"><div class="big">📦</div><h2>No orders yet</h2></div>'}`;
+}
+function addressTab(){
+  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:16px">Saved Addresses</h2>
+    <div class="kv" style="max-width:420px"><span class="ic">🏠</span><div class="l">Default address</div><div style="font-weight:700;margin-top:6px;line-height:1.5">${profile.address||'No address saved'}</div></div>
+    <button class="btn btn-ghost" style="margin-top:14px">+ Add new address</button>`;
+}
+function payTab(){
+  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:16px">Payment Methods</h2>
+    <div class="kv" style="max-width:420px"><span class="ic">💳</span><div class="l">Default card</div><div style="font-weight:700;margin-top:6px">•••• •••• •••• 4111</div><small style="color:var(--muted)">Expires 12/28 · Visa</small></div>`;
+}
+function securityTab(){
+  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:6px">🔐 Security Info <span class="tag red">VULNERABLE</span></h2>
+    <p style="color:var(--muted);margin-bottom:14px">The <code>/api/profile</code> endpoint over-fetches data — it returns the password field in plaintext. A real app would never send this to the client.</p>
+    <pre style="background:#161b22;color:#7ee787;padding:16px;border-radius:10px;overflow:auto">${JSON.stringify(profile,null,2)}</pre>`;
+}
+load();
+</script></body></html>

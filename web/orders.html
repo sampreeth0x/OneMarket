@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Orders — ShopLab</title>
+<link rel=stylesheet href=css/style.css></head>
+<body>
+<div id="site-header"></div>
+<div class="page">
+  <div class="panel">
+    <h2>Your Orders</h2>
+    <div id="orders"></div>
+    <div style="background:linear-gradient(135deg,#fff8ef,var(--card2));border:1px solid #f5e6c8;border-radius:12px;padding:18px;margin-top:20px">
+      <h3 style="color:#b06000;margin-bottom:6px">🔓 IDOR Lab — view ANY user's orders</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">The orders API trusts the user id in the URL instead of your session. Enter another user's id to read their orders.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id=uid placeholder="user id (1=admin, 2=sam, 3=priya)" style="padding:9px;border:1px solid var(--line2);border-radius:8px;background:var(--card);width:240px">
+        <button class="btn btn-orange" onclick="idor()">Load that user's orders</button>
+      </div>
+      <pre id="other" style="margin-top:12px"></pre>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Order Stats</h2>
+    <div id="stats"></div>
+  </div>
+</div>
+<div id="site-footer"></div>
+<script src=js/app.js></script>
+<script>
+const STAGES=['Order Placed','Packed','Shipped','Out for Delivery','Delivered'];
+function timelineHTML(order){
+  const idx=order.status==='Delivered'?4:(order.status==='Processing'?1:2);
+  return `<div class="timeline" style="margin-top:12px">${STAGES.map((s,i)=>`<div class="t ${i<idx?'done':''} ${i===idx?'cur':''}"><b>${s}</b><small>${new Date(Date.now()-((4-i)*86400000)).toDateString()}</small></div>`).join('')}</div>`;
+}
+async function load(){
+  renderHeader('orders.html'); renderFooter();
+  if(!isLoggedIn()) return document.getElementById('orders').innerHTML='Please <a href="login.html">login</a>.';
+  const o=await (await fetch(API+'/orders',{headers:headers()})).json();
+  const total=o.reduce((s,x)=>s+(+x.total),0);
+  document.getElementById('orders').innerHTML=o.length?o.map(x=>`
+    <div class="crow" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;gap:14px;width:100%">
+        <div class="pimg" style="background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:42px">📦</div>
+        <div class="info" style="flex:1">
+          <h3>Order #${x.id}</h3>
+          <span class="tag ${x.status==='Delivered'?'green':'orange'}">${x.status}</span>
+          <div class="price" style="margin-top:4px">₹${x.total}</div>
+          <div style="color:var(--muted);font-size:12px">Ship to: ${x.address}</div>
+        </div>
+      </div>
+      ${timelineHTML(x)}
+    </div>`).join(''):'<div class="empty"><div class="big">📦</div><h2>No orders yet</h2><p><a href="shop.html">Shop something →</a></p></div>';
+  document.getElementById('stats').innerHTML=`
+    <div class="kvs" style="grid-template-columns:1fr">
+      <div class="kv"><span class="ic">📦</span><div class="v">${o.length}</div><div class="l">Total Orders</div></div>
+      <div class="kv"><span class="ic">💰</span><div class="v">₹${total.toFixed(2)}</div><div class="l">Total Spent</div></div>
+      <div class="kv"><span class="ic">🚚</span><div class="v">${o.filter(x=>x.status!=='Delivered').length}</div><div class="l">In Transit</div></div>
+    </div>`;
+}
+async function idor(){ const id=document.getElementById('uid').value;
+  const r=await (await fetch(API+'/orders/'+id)).json();
+  document.getElementById('other').textContent=JSON.stringify(r,null,2); }
+load();
+</script></body></html>
