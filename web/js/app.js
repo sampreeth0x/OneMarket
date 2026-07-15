@@ -70,7 +70,7 @@ function renderHeader(active){
   <header class="site">
     <div class="hbar">
       <span class="h-burger" onclick="toggleMobile()">☰</span>
-      <a href="index.html" class="logo">🛒 Shop<b>Lab</b></a>
+      <a href="index.html" class="logo">🛒 OneMarket<b>Startup</b></a>
       <div class="h-loc"><span>📍</span><div><small>Deliver to</small><b>Home 560001</b></div></div>
       <div style="position:relative;flex:1">
         <div class="h-search">
