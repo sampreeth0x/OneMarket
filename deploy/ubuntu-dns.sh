@@ -20,7 +20,10 @@ set -Eeuo pipefail
 
 [[ ${EUID} -eq 0 ]] || { echo "Run as root:  sudo bash deploy/ubuntu-dns.sh"; exit 1; }
 
-NAME="onemarket"
+NAME="onemarket.com"
+# All names that should resolve to this box. onemarket.com is a PRIVATE lab name (LAN
+# only), NOT the public internet domain — see deploy/onemarket.conf.
+ALIASES="www.onemarket.com onemarket onemarket.local"
 RESOLVED_CONF="/etc/systemd/resolved.conf"
 DNSMASQ_DROPIN_DIR="/etc/dnsmasq.d"
 DNSMASQ_DROPIN="${DNSMASQ_DROPIN_DIR}/onemarket"
@@ -37,7 +40,7 @@ if [[ -z "$LAN_IP" ]]; then
   exit 1
 fi
 log "server LAN IP: $LAN_IP"
-log "serving name : $NAME -> $LAN_IP"
+log "serving name : $NAME ($ALIASES) -> $LAN_IP"
 
 # --- 1. install the FULL dnsmasq package --------------------------------------
 # NOTE: `command -v dnsmasq` is not enough — dnsmasq-base ships the binary but
@@ -51,10 +54,11 @@ fi
 install -d -m 0755 "$DNSMASQ_DROPIN_DIR"
 
 # --- 2. /etc/hosts entry (dnsmasq serves names from /etc/hosts) ---------------
-log "adding $NAME -> $LAN_IP to /etc/hosts"
+log "adding $NAME + aliases -> $LAN_IP to /etc/hosts"
 tmp="$(mktemp)"
-grep -vE "[[:space:]]${NAME}([[:space:]]|$)" /etc/hosts > "$tmp" || true
-echo "$LAN_IP $NAME" >> "$tmp"
+# Drop any prior line that already maps one of our names, so re-runs don't duplicate.
+grep -vE "[[:space:]](onemarket\.com|www\.onemarket\.com|onemarket|onemarket\.local)([[:space:]]|$)" /etc/hosts > "$tmp" || true
+echo "$LAN_IP $NAME $ALIASES" >> "$tmp"
 cat "$tmp" > /etc/hosts
 rm -f "$tmp"
 
@@ -153,10 +157,10 @@ cat <<EOF
    macOS:    System Settings > Wi-Fi > Details > TCP/IP > Renew DHCP Lease)
 
   After that, from any device on the LAN:
-      http://${NAME}/
+      http://${NAME}/      (also http://www.${NAME}/  and  http://onemarket/)
 
   Shortcut for just THIS Windows PC (no router change needed):
       Add this line to C:\\Windows\\System32\\drivers\\etc\\hosts :
-          ${LAN_IP}  ${NAME}
+          ${LAN_IP}  ${NAME} ${ALIASES}
 ============================================================
 EOF
