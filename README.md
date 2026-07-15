@@ -1,4 +1,4 @@
-# 🛒 OneMarket — Intentionally Vulnerable E-Commerce Lab
+# 🛒 OneMarketStartup — Intentionally Vulnerable E-Commerce Lab
 
 A full-featured, **deliberately vulnerable** e-commerce website (Amazon/Flipkart-style) built for
 **learning web-application security** in a safe, local environment. Practice SQL injection, XSS,
@@ -63,7 +63,7 @@ You need **Node.js** and a **PHP + MySQL** stack (XAMPP, MAMP, WAMP, or Apache/P
 ### 1) Get the code
 ```bash
 git clone https://github.com/sampreeth0x/OneMarket.git
-cd onemarket
+cd onemarketstartup
 ```
 
 ### 2) Create the database
@@ -89,17 +89,17 @@ $env:DB_PASS="toor"; node app.js
 ```
 
 ### 4) Serve the PHP + frontend with Apache (XAMPP example)
-Copy the `web/` folder into your web root, e.g. `C:\xampp\htdocs\onemarket` (XAMPP),
+Copy the `web/` folder into your web root, e.g. `C:\xampp\htdocs\onemarketstartup` (XAMPP),
 then start **Apache** and **MySQL** from the XAMPP control panel.
 
 > The frontend auto-detects its own location, so it works whether you place it at the web root
-> (`http://localhost/`) or in a subfolder (`http://localhost/onemarket/`).
+> (`http://localhost/`) or in a subfolder (`http://localhost/onemarketstartup/`).
 
 If your PHP/MySQL root password isn't empty, edit `web/php/db.php` to match.
 
 ### 5) Open the site
 ```
-http://localhost/onemarket/        (or http://localhost/ if placed at the root)
+http://localhost/onemarketstartup/        (or http://localhost/ if placed at the root)
 ```
 The Node API must also be running (`node app.js`) on port 3000.
 
@@ -138,7 +138,7 @@ In the browser:
 - **XSS:** product page → review comment → `<img src=x onerror=alert(document.cookie)>`
 - **IDOR:** `orders.html` → enter another user's id (1 = admin)
 - **Broken auth:** `admin.html` → click "Set admin cookie" → reload
-- **File upload shell:** upload `.php` → open `http://localhost/onemarket/uploads/yourfile.php?c=whoami`
+- **File upload shell:** upload `.php` → open `http://localhost/onemarketstartup/uploads/yourfile.php?c=whoami`
 
 Tools to pair with this lab: **Burp Suite** (intercept/modify requests), **sqlmap** (automated SQLi),
 **Hydra** (brute-force login), browser DevTools (DOM, cookies, localStorage).
@@ -162,7 +162,7 @@ Tools to pair with this lab: **Burp Suite** (intercept/modify requests), **sqlma
 ## 🗂️ Project structure
 
 ```
-onemarket/
+onemarketstartup/
 ├── schema.sql            # database + seed data
 ├── node-api/              # Express shop API (port 3000)
 │   ├── app.js             # all vulnerable endpoints

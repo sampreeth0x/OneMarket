@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# OneMarket start.sh — production-ready launcher for the Ubuntu deployment.
+# OneMarketStartup start.sh — production-ready launcher for the Ubuntu deployment.
 #
 # Brings up MySQL + Apache, loads database credentials through a safe fallback
 # chain, ensures Node dependencies are installed, and starts the Node shop API
@@ -9,9 +9,9 @@
 #
 # Credential precedence (highest -> lowest):
 #   1. Exported environment variables (DB_HOST, DB_USER, DB_PASS, DB_NAME)
-#   2. /etc/onemarket/db.pass          (password only; written by deploy script)
-#   3. Config file                   (.env-style: $ONEMARKET_ENV, $REPO/.env,
-#                                     /etc/onemarket/onemarket.env)
+#   2. /etc/onemarketstartup/db.pass          (password only; written by deploy script)
+#   3. Config file                   (.env-style: $ONEMARKETSTARTUP_ENV, $REPO/.env,
+#                                     /etc/onemarketstartup/onemarketstartup.env)
 #   4. Safe defaults                 (host/db/user only — never a password)
 #
 #   Existing environment variables are NEVER overwritten.
@@ -21,7 +21,7 @@
 #   bash start.sh               # if passwordless sudo is configured
 #   sudo bash start.sh install  # one-shot full install (packages+DB+Apache+DNS)
 #   sudo bash start.sh deploy   # sync web/ + node-api/ to the server & restart API
-#   sudo bash start.sh dns      # set up dnsmasq so http://onemarket.com/ resolves on the LAN
+#   sudo bash start.sh dns      # set up dnsmasq so http://onemarketstartup.com/ resolves on the LAN
 #   bash start.sh --help        # show this help
 #
 # Compatible with: Ubuntu 22.04+, MySQL 8, Apache2, Node.js 16+.
@@ -31,15 +31,15 @@ set -Eeuo pipefail
 # -----------------------------------------------------------------------------
 # Paths / constants
 # -----------------------------------------------------------------------------
-readonly PASS_FILE="/etc/onemarket/db.pass"
+readonly PASS_FILE="/etc/onemarketstartup/db.pass"
 readonly APP_DIR="node-api"
 readonly API_PORT=3000
 readonly DB_DEFAULT_HOST="127.0.0.1"
 readonly DB_DEFAULT_NAME="shop"
-readonly DB_DEFAULT_USER="onemarket"
+readonly DB_DEFAULT_USER="onemarketstartup"
 # Server install locations (must match deploy/ubuntu-setup.sh).
-readonly WEB_DIR="/var/www/html/onemarket"
-readonly NODE_DEPLOY_DIR="/opt/onemarket/node-api"
+readonly WEB_DIR="/var/www/html/onemarketstartup"
+readonly NODE_DEPLOY_DIR="/opt/onemarketstartup/node-api"
 
 # Resolve the repo root from this script's own location (follows symlinks,
 # works from any cwd). Computed before anything else so CONFIG_FILES is correct.
@@ -47,7 +47,7 @@ REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 readonly REPO
 
 # Optional .env-style config files (empty entries are ignored at load time).
-CONFIG_FILES=("${ONEMARKET_ENV:-}" "${REPO}/.env" "/etc/onemarket/onemarket.env")
+CONFIG_FILES=("${ONEMARKETSTARTUP_ENV:-}" "${REPO}/.env" "/etc/onemarketstartup/onemarketstartup.env")
 readonly CONFIG_FILES
 
 # -----------------------------------------------------------------------------
@@ -76,7 +76,7 @@ section()  { printf '\n'; }
 
 banner() {
   printf '%s====================================%s\n' "$C_B" "$C_N"
-  printf ' OneMarket Startup\n'
+  printf ' OneMarketStartup Startup\n'
   printf '%s====================================%s\n' "$C_B" "$C_N"
 }
 footer() { printf '%s====================================%s\n' "$C_B" "$C_N"; }
@@ -179,7 +179,7 @@ ${C_Y}!${C_N} ${PASS_FILE} exists but is not readable by the current user ($(id 
 EOF
 }
 
-# Load the password from /etc/onemarket/db.pass. Handles root, sudo, and the
+# Load the password from /etc/onemarketstartup/db.pass. Handles root, sudo, and the
 # permission-blocked cases. Returns 0 on success, 1 otherwise.
 _load_pass_file() {
   local raw dir
@@ -254,7 +254,7 @@ load_db_credentials() {
     return 0
   fi
 
-  # 2. /etc/onemarket/db.pass.
+  # 2. /etc/onemarketstartup/db.pass.
   if _load_pass_file; then
     CRED_SOURCE="$PASS_FILE"
     _apply_db_defaults
@@ -294,9 +294,9 @@ Checked:
 Suggestions:
   - Run the deploy:  sudo bash deploy/ubuntu-setup.sh
   - Provide credentials via environment:
-      DB_HOST=127.0.0.1 DB_USER=onemarket DB_NAME=shop DB_PASS=... bash start.sh
-  - Or create a config file (KEY=VALUE): /etc/onemarket/onemarket.env
-  - Verify permissions:  sudo chmod 755 /etc/onemarket && sudo chmod 600 ${PASS_FILE}
+      DB_HOST=127.0.0.1 DB_USER=onemarketstartup DB_NAME=shop DB_PASS=... bash start.sh
+  - Or create a config file (KEY=VALUE): /etc/onemarketstartup/onemarketstartup.env
+  - Verify permissions:  sudo chmod 755 /etc/onemarketstartup && sudo chmod 600 ${PASS_FILE}
 EOF
 }
 
@@ -358,7 +358,7 @@ SQL
 
 # -----------------------------------------------------------------------------
 # Deploy mode: sync local web/ + node-api/ to the server install locations and
-# restart the onemarket-api service. Must run as root (writes /var/www + /opt,
+# restart the onemarketstartup-api service. Must run as root (writes /var/www + /opt,
 # calls systemctl). This is the quick way to push code changes (e.g. a new
 # login.html / register endpoint) without re-running the full setup script.
 # -----------------------------------------------------------------------------
@@ -371,14 +371,14 @@ cmd_deploy() {
   [[ -d "${REPO}/web" ]]     || { log_err "${REPO}/web not found"; exit 1; }
   [[ -d "${REPO}/${APP_DIR}" ]] || { log_err "${REPO}/${APP_DIR} not found"; exit 1; }
 
-  # 1. Copy web/ (HTML, CSS, JS, images, php) -> /var/www/html/onemarket
+  # 1. Copy web/ (HTML, CSS, JS, images, php) -> /var/www/html/onemarketstartup
   log_info "copying web/ -> ${WEB_DIR}"
   install -d -m 0755 "${WEB_DIR}"
   cp -a "${REPO}/web/." "${WEB_DIR}/"
   # uploads/ must stay writable + executable (the insecure-upload lab vuln).
   install -d -m 0777 "${WEB_DIR}/uploads"
 
-  # 2. Copy node-api/ -> /opt/onemarket/node-api
+  # 2. Copy node-api/ -> /opt/onemarketstartup/node-api
   log_info "copying ${APP_DIR}/ -> ${NODE_DEPLOY_DIR}"
   install -d -m 0755 "${NODE_DEPLOY_DIR}"
   rm -rf "${NODE_DEPLOY_DIR}"
@@ -400,16 +400,16 @@ cmd_deploy() {
 
   # 6. Restart the API so the new code is live.
   if command -v systemctl >/dev/null 2>&1; then
-    log_info "restarting onemarket-api"
+    log_info "restarting onemarketstartup-api"
     systemctl daemon-reload
-    systemctl restart onemarket-api
+    systemctl restart onemarketstartup-api
     sleep 1
-    if systemctl is-active --quiet onemarket-api; then
-      log_ok "onemarket-api running"
+    if systemctl is-active --quiet onemarketstartup-api; then
+      log_ok "onemarketstartup-api running"
     else
-      log_err "onemarket-api failed to start"
-      log_warn "  logs: journalctl -u onemarket-api -n 40 --no-pager"
-      systemctl status onemarket-api --no-pager || true
+      log_err "onemarketstartup-api failed to start"
+      log_warn "  logs: journalctl -u onemarketstartup-api -n 40 --no-pager"
+      systemctl status onemarketstartup-api --no-pager || true
       exit 1
     fi
   else
@@ -424,7 +424,7 @@ cmd_deploy() {
 }
 
 # -----------------------------------------------------------------------------
-# DNS mode: set up dnsmasq so the LAN can resolve `onemarket.com` (a PRIVATE
+# DNS mode: set up dnsmasq so the LAN can resolve `onemarketstartup.com` (a PRIVATE
 # lab name, not the public internet domain) -> this server. Delegates to
 # deploy/ubuntu-dns.sh, which handles the Ubuntu 22.04 systemd-resolved/port-53
 # wrinkle and prints the router step. Must run as root (installs packages,
@@ -463,7 +463,7 @@ ensure_node_deps() {
 _print_urls() {
   printf '\nAPI:\n  http://127.0.0.1:%s/api\n' "$API_PORT"
   printf '\nWebsite:\n  http://%s/    (after: sudo bash start.sh dns)\n' "${LAN_IP:-localhost}"
-  printf '          http://onemarket.com/   (LAN-only name, once DNS is set up)\n'
+  printf '          http://onemarketstartup.com/   (LAN-only name, once DNS is set up)\n'
 }
 
 _usage() {
@@ -518,7 +518,7 @@ main() {
   if port_open "$API_PORT"; then
     log_ok "Node API already running on :${API_PORT}"
     _print_urls
-    printf '\n  (to run it manually, stop the service first: %ssystemctl stop onemarket-api)\n' \
+    printf '\n  (to run it manually, stop the service first: %ssystemctl stop onemarketstartup-api)\n' \
       "${SUDO[*]:+sudo }"
     footer
     exit 0

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
-# OneMarket local DNS setup (Option 2, "in Ubuntu").
+# OneMarketStartup local DNS setup (Option 2, "in Ubuntu").
 #
 # Installs dnsmasq on THIS server so every device on the LAN can resolve the
-# bare name `onemarket` -> this server's LAN IP. Then you point your router's DHCP
+# bare name `onemarketstartup` -> this server's LAN IP. Then you point your router's DHCP
 # DNS setting at this server (one step, printed at the end) so all devices pick
 # it up automatically.
 #
@@ -20,13 +20,13 @@ set -Eeuo pipefail
 
 [[ ${EUID} -eq 0 ]] || { echo "Run as root:  sudo bash deploy/ubuntu-dns.sh"; exit 1; }
 
-NAME="onemarket.com"
-# All names that should resolve to this box. onemarket.com is a PRIVATE lab name (LAN
-# only), NOT the public internet domain — see deploy/onemarket.conf.
-ALIASES="www.onemarket.com onemarket onemarket.local"
+NAME="onemarketstartup.com"
+# All names that should resolve to this box. onemarketstartup.com is a PRIVATE lab name (LAN
+# only), NOT the public internet domain — see deploy/onemarketstartup.conf.
+ALIASES="www.onemarketstartup.com onemarketstartup onemarketstartup.local"
 RESOLVED_CONF="/etc/systemd/resolved.conf"
 DNSMASQ_DROPIN_DIR="/etc/dnsmasq.d"
-DNSMASQ_DROPIN="${DNSMASQ_DROPIN_DIR}/onemarket"
+DNSMASQ_DROPIN="${DNSMASQ_DROPIN_DIR}/onemarketstartup"
 UPSTREAM_FILE="/run/systemd/resolve/resolv.conf"
 
 log()  { printf '>> %s\n' "$*"; }
@@ -57,7 +57,7 @@ install -d -m 0755 "$DNSMASQ_DROPIN_DIR"
 log "adding $NAME + aliases -> $LAN_IP to /etc/hosts"
 tmp="$(mktemp)"
 # Drop any prior line that already maps one of our names, so re-runs don't duplicate.
-grep -vE "[[:space:]](onemarket\.com|www\.onemarket\.com|onemarket|onemarket\.local)([[:space:]]|$)" /etc/hosts > "$tmp" || true
+grep -vE "[[:space:]](onemarketstartup\.com|www\.onemarketstartup\.com|onemarketstartup|onemarketstartup\.local)([[:space:]]|$)" /etc/hosts > "$tmp" || true
 echo "$LAN_IP $NAME $ALIASES" >> "$tmp"
 cat "$tmp" > /etc/hosts
 rm -f "$tmp"
@@ -67,7 +67,7 @@ rm -f "$tmp"
 # otherwise hardcode public resolvers as a safety net.
 log "writing $DNSMASQ_DROPIN"
 {
-  echo "# OneMarket local DNS. Serves \`onemarket\` (and /etc/hosts) to the LAN."
+  echo "# OneMarketStartup local DNS. Serves \`onemarketstartup\` (and /etc/hosts) to the LAN."
   echo "# Bind only the LAN + loopback so we never fight other resolvers."
   echo "listen-address=${LAN_IP},127.0.0.1"
   echo "bind-interfaces"
@@ -157,7 +157,7 @@ cat <<EOF
    macOS:    System Settings > Wi-Fi > Details > TCP/IP > Renew DHCP Lease)
 
   After that, from any device on the LAN:
-      http://${NAME}/      (also http://www.${NAME}/  and  http://onemarket/)
+      http://${NAME}/      (also http://www.${NAME}/  and  http://onemarketstartup/)
 
   Shortcut for just THIS Windows PC (no router change needed):
       Add this line to C:\\Windows\\System32\\drivers\\etc\\hosts :

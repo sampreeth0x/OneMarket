@@ -1,12 +1,12 @@
 // ============ CONFIG (portable) ============
 // PHP base is derived from the current page location, so the app works whether
-// served from the web root (http://localhost/) or a subfolder (http://localhost/onemarket/).
+// served from the web root (http://localhost/) or a subfolder (http://localhost/onemarketstartup/).
 const HERE = location.pathname.replace(/[^/]*$/, '');
 const PHP  = HERE + 'php';
-// The Node API is reverse-proxied by Apache under <HERE>api/ (e.g. /onemarket/api/), so the
-// browser calls it same-origin — no port 3000 is exposed. See deploy/onemarket.conf
-// (ProxyPass /onemarket/api/ -> http://localhost:3000/api/).
-// Override per-env if needed: localStorage.setItem('apiBase','https://host/onemarket/api')
+// The Node API is reverse-proxied by Apache under <HERE>api/ (e.g. /onemarketstartup/api/), so the
+// browser calls it same-origin — no port 3000 is exposed. See deploy/onemarketstartup.conf
+// (ProxyPass /onemarketstartup/api/ -> http://localhost:3000/api/).
+// Override per-env if needed: localStorage.setItem('apiBase','https://host/onemarketstartup/api')
 const API  = localStorage.getItem('apiBase') || (HERE + 'api');
 
 // ============ AUTH ============
@@ -75,7 +75,7 @@ function renderHeader(active){
       <div style="position:relative;flex:1">
         <div class="h-search">
           <select id="catSel"><option>All</option><option>Electronics</option><option>Books</option><option>Clothing</option></select>
-          <input id="searchInput" autocomplete="off" placeholder="Search OneMarket" oninput="liveSearch()" onkeydown="if(event.key==='Enter')doSearch()">
+          <input id="searchInput" autocomplete="off" placeholder="Search OneMarketStartup" oninput="liveSearch()" onkeydown="if(event.key==='Enter')doSearch()">
           <button onclick="doSearch()">🔍</button>
         </div>
         <div class="suggest" id="suggest"></div>
@@ -124,13 +124,13 @@ function renderFooter(){
   document.getElementById('site-footer').innerHTML=`
   <footer class="site">
     <div class="cols">
-      <div><h4>Get to Know Us</h4><a>About OneMarket</a><a>Careers</a><a>Press Releases</a><a>Blog</a></div>
-      <div><h4>Make Money</h4><a>Sell on OneMarket</a><a>Become Affiliate</a><a>Advertise</a><a>Self-Publish</a></div>
+      <div><h4>Get to Know Us</h4><a>About OneMarketStartup</a><a>Careers</a><a>Press Releases</a><a>Blog</a></div>
+      <div><h4>Make Money</h4><a>Sell on OneMarketStartup</a><a>Become Affiliate</a><a>Advertise</a><a>Self-Publish</a></div>
       <div><h4>Let Us Help</h4><a>Your Account</a><a>Your Orders</a><a>Shipping Rates</a><a>Returns Centre</a></div>
       <div><h4>Payment</h4><a>Credit/Debit Cards</a><a>Net Banking</a><a>UPI / Wallet</a><a>EMI Options</a></div>
     </div>
     <div class="legal">
-      🛒 OneMarket · Deliberately Vulnerable Lab for Security Education
+      🛒 OneMarketStartup · Deliberately Vulnerable Lab for Security Education
       <div class="badge-warn">⚠️ Intentionally vulnerable — run locally only, never on the public internet</div>
     </div>
   </footer>`;

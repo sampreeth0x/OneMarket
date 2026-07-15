@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Dashboard — OneMarket</title>
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Dashboard — OneMarketStartup</title>
 <link rel=stylesheet href=css/style.css></head>
 <body>
 <div id="site-header"></div>
@@ -8,7 +8,7 @@
 <script>
 const TAB=new URLSearchParams(location.search).get('tab')||'overview';
 function side(){ document.getElementById('side').innerHTML=`
-  <div class="uhead"><div class="av">A</div><b>Admin Panel</b><small>OneMarket Control</small></div>
+  <div class="uhead"><div class="av">A</div><b>Admin Panel</b><small>OneMarketStartup Control</small></div>
   <a href="admin.html?tab=overview" class="${TAB==='overview'?'active':''}">📊 Overview</a>
   <a href="admin.html?tab=users" class="${TAB==='users'?'active':''}">👥 Users</a>
   <a href="admin.html?tab=orders" class="${TAB==='orders'?'active':''}">📦 Orders</a>

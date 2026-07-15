@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================================
-REM  OneMarket — Windows one-click START for the Ubuntu VM.
+REM  OneMarketStartup — Windows one-click START for the Ubuntu VM.
 REM
 REM  Use this AFTER editing files on Windows: it syncs the latest files into the
 REM  VM and restarts the API so your changes go live. Double-click to run.
@@ -13,12 +13,12 @@ setlocal
 set VM_USER=cyboy
 set VM_IP=192.168.29.89
 
-set REMOTE_DIR=~/onemarket
+set REMOTE_DIR=~/onemarketstartup
 set VM=%VM_USER%@%VM_IP%
 set SRC=%~dp0
 
 echo ====================================
-echo  OneMarket start (sync + run on VM)
+echo  OneMarketStartup start (sync + run on VM)
 echo ====================================
 echo Target: %VM%:%REMOTE_DIR%
 echo.

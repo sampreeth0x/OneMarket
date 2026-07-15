@@ -1,9 +1,9 @@
-# systemd unit for the OneMarket Node shop API. Installed by deploy/ubuntu-setup.sh to
-# /etc/systemd/system/onemarket-api.service. DB_PASS is replaced with the generated
-# password (kept in sync with the Apache SetEnv in deploy/onemarket.conf).
+# systemd unit for the OneMarketStartup Node shop API. Installed by deploy/ubuntu-setup.sh to
+# /etc/systemd/system/onemarketstartup-api.service. DB_PASS is replaced with the generated
+# password (kept in sync with the Apache SetEnv in deploy/onemarketstartup.conf).
 
 [Unit]
-Description=OneMarket Node shop API (Express, port 3000)
+Description=OneMarketStartup Node shop API (Express, port 3000)
 After=network-online.target mysql.service
 Wants=network-online.target
 
@@ -11,9 +11,9 @@ Wants=network-online.target
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/opt/onemarket/node-api
+WorkingDirectory=/opt/onemarketstartup/node-api
 Environment=DB_HOST=127.0.0.1
-Environment=DB_USER=onemarket
+Environment=DB_USER=onemarketstartup
 Environment=DB_PASS=CHANGEME_DB_PASS
 Environment=DB_NAME=shop
 Environment=NODE_ENV=production

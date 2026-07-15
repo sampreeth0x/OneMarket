@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================================
-REM  OneMarket — Windows one-click INSTALLER for the Ubuntu VM.
+REM  OneMarketStartup — Windows one-click INSTALLER for the Ubuntu VM.
 REM
 REM  Double-click this file (or run it in Command Prompt). It copies the repo
 REM  into the VM and runs the full installer there (packages, DB, Apache,
@@ -18,12 +18,12 @@ setlocal
 set VM_USER=cyboy
 set VM_IP=192.168.29.89
 
-set REMOTE_DIR=~/onemarket
+set REMOTE_DIR=~/onemarketstartup
 set VM=%VM_USER%@%VM_IP%
 set SRC=%~dp0
 
 echo ====================================
-echo  OneMarket installer (Windows -^> VM)
+echo  OneMarketStartup installer (Windows -^> VM)
 echo ====================================
 echo Target: %VM%:%REMOTE_DIR%
 echo.

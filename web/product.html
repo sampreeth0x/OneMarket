@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product — OneMarket</title>
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product — OneMarketStartup</title>
 <link rel=stylesheet href=css/style.css>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel=stylesheet"></head>
 <body>
@@ -16,7 +16,7 @@
   </div>
   <div class="form"><h3 style="margin-bottom:10px">Buy it with</h3><div id="rel"></div>
     <hr style="margin:14px 0;border:none;border-top:1px solid var(--line)">
-    <div style="font-size:13px;color:var(--muted);line-height:1.6">🔒 <b>Secure transaction</b><br>Ships from and sold by OneMarket.<br><span style="color:var(--green)">In stock</span> · 7-day returns</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.6">🔒 <b>Secure transaction</b><br>Ships from and sold by OneMarketStartup.<br><span style="color:var(--green)">In stock</span> · 7-day returns</div>
   </div>
 </div>
 <div id="site-footer"></div>
@@ -39,7 +39,7 @@ async function load(){
       <span class="price">₹${prod.price}</span> <span class="strike">₹${list}</span> <span class="off">${off}% off</span>
       <div class="stock">FREE delivery</div>
       <p class="desc">${prod.description||''}</p>
-      <div class="meta">Category: <b>${['','Electronics','Books','Clothing','Home','Toys'][prod.category_id]||'General'}</b> · Brand: OneMarket</div>
+      <div class="meta">Category: <b>${['','Electronics','Books','Clothing','Home','Toys'][prod.category_id]||'General'}</b> · Brand: OneMarketStartup</div>
       <div class="abt"><h3>About this item</h3><ul><li>Genuine product with full warranty</li><li>7-day easy returns & replacements</li><li>Fast & free delivery to your door</li><li>Bank offers available at checkout</li></ul></div>
     </div>
     <div class="buy">
@@ -51,7 +51,7 @@ async function load(){
       <button class="btn btn-orange btn-block" onclick="buyNow()">Buy Now</button>
       <button class="btn btn-ghost btn-block" onclick="addWish(${prod.id})">♡ Add to Wishlist</button>
       <hr style="margin:14px 0;border:none;border-top:1px solid var(--line)">
-      <div style="font-size:12px;color:var(--muted);line-height:1.6">🔒 Secure transaction · 🚚 Ships from OneMarket · 🏷️ Sold by OneMarket</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">🔒 Secure transaction · 🚚 Ships from OneMarketStartup · 🏷️ Sold by OneMarketStartup</div>
     </div>`;
   loadReviews(); loadRel();
 }

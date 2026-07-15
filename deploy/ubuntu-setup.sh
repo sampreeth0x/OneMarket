@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# OneMarket — Ubuntu deployment (LAN-only).
+# OneMarketStartup — Ubuntu deployment (LAN-only).
 #
 # Installs Apache + PHP + MySQL + Node, imports the schema, creates a dedicated
 # DB user, configures the Apache reverse-proxy vhost, and registers the Node API
@@ -10,15 +10,15 @@
 #     sudo bash deploy/ubuntu-setup.sh
 #
 # Re-runnable: skips the schema import if the `products` table already exists,
-# and reuses the DB password saved at /etc/onemarket/db.pass.
+# and reuses the DB password saved at /etc/onemarketstartup/db.pass.
 # =============================================================================
 set -euo pipefail
 
 DB_NAME="shop"
-DB_USER="onemarket"
-WEB_DIR="/var/www/html/onemarket"
-APP_DIR="/opt/onemarket"
-PASS_FILE="/etc/onemarket/db.pass"
+DB_USER="onemarketstartup"
+WEB_DIR="/var/www/html/onemarketstartup"
+APP_DIR="/opt/onemarketstartup"
+PASS_FILE="/etc/onemarketstartup/db.pass"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
 
@@ -31,7 +31,7 @@ if [[ -f "$PASS_FILE" ]]; then
   DB_PASS="$(cat "$PASS_FILE")"
 else
   DB_PASS="$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)"
-  install -d -m 0750 /etc/onemarket
+  install -d -m 0750 /etc/onemarketstartup
   printf '%s' "$DB_PASS" > "$PASS_FILE"; chmod 600 "$PASS_FILE"
 fi
 echo ">> DB password for '$DB_USER' saved at $PASS_FILE"
@@ -82,18 +82,18 @@ chown -R www-data:www-data "$APP_DIR"
 
 # ---- systemd ----
 echo ">> Installing systemd unit..."
-cp "$SCRIPT_DIR/onemarket-api.service" /etc/systemd/system/onemarket-api.service
-sed -i "s/CHANGEME_DB_PASS/$DB_PASS/" /etc/systemd/system/onemarket-api.service
+cp "$SCRIPT_DIR/onemarketstartup-api.service" /etc/systemd/system/onemarketstartup-api.service
+sed -i "s/CHANGEME_DB_PASS/$DB_PASS/" /etc/systemd/system/onemarketstartup-api.service
 systemctl daemon-reload
-systemctl enable --now onemarket-api
+systemctl enable --now onemarketstartup-api
 
 # ---- Apache ----
 echo ">> Configuring Apache vhost..."
-cp "$SCRIPT_DIR/onemarket.conf" /etc/apache2/sites-available/onemarket.conf
-sed -i "s/CHANGEME_DB_PASS/$DB_PASS/" /etc/apache2/sites-available/onemarket.conf
+cp "$SCRIPT_DIR/onemarketstartup.conf" /etc/apache2/sites-available/onemarketstartup.conf
+sed -i "s/CHANGEME_DB_PASS/$DB_PASS/" /etc/apache2/sites-available/onemarketstartup.conf
 a2enmod proxy proxy_http >/dev/null
 a2dissite 000-default >/dev/null 2>&1 || true
-a2ensite onemarket >/dev/null
+a2ensite onemarketstartup >/dev/null
 apache2ctl configtest
 systemctl reload apache2
 
@@ -109,15 +109,15 @@ ufw --force enable
 LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 echo
 echo "============================================================"
-echo "  OneMarket deployed. Open from another machine on your LAN:"
+echo "  OneMarketStartup deployed. Open from another machine on your LAN:"
 echo "    http://${LAN_IP:-<server-LAN-ip>}/"
 echo "  Or by name (set up LAN DNS: sudo bash deploy/ubuntu-dns.sh):"
-echo "    http://onemarket.com/   (also http://onemarket/  and  http://onemarket.local/)"
+echo "    http://onemarketstartup.com/   (also http://onemarketstartup/  and  http://onemarketstartup.local/)"
 echo "  Node API (proxied, same origin):"
 echo "    http://${LAN_IP:-<server-LAN-ip>}/api/products"
 echo "  Lab logins:  admin/admin123   sam/password   priya/priya123"
 echo "  DB password: sudo cat $PASS_FILE"
 echo
-echo "  Services:  systemctl status onemarket-api apache2 mysql"
-echo "  Logs:      journalctl -u onemarket-api -f   |   tail -f /var/log/apache2/onemarket-error.log"
+echo "  Services:  systemctl status onemarketstartup-api apache2 mysql"
+echo "  Logs:      journalctl -u onemarketstartup-api -f   |   tail -f /var/log/apache2/onemarketstartup-error.log"
 echo "============================================================"
