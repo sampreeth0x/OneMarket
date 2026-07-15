@@ -31,6 +31,17 @@ app.post('/api/login', (req, res) => {
   });
 });
 
+// ====== REGISTER (create a new customer account) ======
+app.post('/api/register', (req, res) => {
+  const { username, password, email, full_name, phone, address } = req.body;
+  if (!username || !password) return res.status(400).json({ error: 'Username and password are required' });
+  conn.query('INSERT INTO users (username, password, full_name, email, phone, address, role) VALUES (?, ?, ?, ?, ?, ?, "customer")',
+    [username, password, full_name || '', email || '', phone || '', address || ''], (err, r) => {
+      if (err) return res.json({ error: 'That username is taken or invalid' });
+      res.json({ message: 'registered', user: { id: r.insertId, username, role: 'customer' } });
+    });
+});
+
 // ====== SEARCH (SQL INJECTION + info dump) ======
 app.get('/api/search', (req, res) => {
   const q = req.query.q || '';
@@ -118,6 +129,19 @@ app.get('/api/profile', (req, res) => {
 // ====== ADMIN: list users (broken access control - trusts X-Role header) ======
 app.get('/api/admin/users', adminOnly, (req, res) => {
   conn.query('SELECT * FROM users', (err, rows) => res.json(rows));
+});
+
+// ====== HIDDEN STAFF PANEL — USER PII DUMP (VULNERABILITY #9) ======
+// A forgotten internal "staff" admin endpoint that returns EVERY user's full PII
+// (real name, phone, email, home address) — and their plaintext password. It is
+// "admin only" but the gate is the same broken-access-control pattern as the rest
+// of the app: adminOnly trusts the client-supplied X-Role header. So any attacker
+// who discovers the hidden /staff/ page (gobuster + SecLists) and sends
+// `X-Role: admin` (or just flips the client-side check) gets the whole customer
+// database. Sensitive PII + plaintext passwords exposed with no real auth.
+app.get('/api/staff/users', adminOnly, (req, res) => {
+  conn.query('SELECT id, username, full_name, email, phone, address, role, password FROM users',
+    (err, rows) => err ? res.json({ error: err.message }) : res.json(rows));
 });
 
 app.listen(3000, () => console.log('Shop API running on http://localhost:3000'));

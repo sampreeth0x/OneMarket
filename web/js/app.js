@@ -1,12 +1,13 @@
 // ============ CONFIG (portable) ============
 // PHP base is derived from the current page location, so the app works whether
-// served from the web root (http://localhost/) or a subfolder (http://localhost/shoplab/).
+// served from the web root (http://localhost/) or a subfolder (http://localhost/onemarket/).
 const HERE = location.pathname.replace(/[^/]*$/, '');
 const PHP  = HERE + 'php';
-// Node API runs on port 3000 on the SAME host as the web pages, so we derive the host
-// automatically (works when accessed via localhost, a LAN IP, or a domain name).
-// Override per-env if needed: localStorage.setItem('apiBase','http://1.2.3.4:3000')
-const API  = (localStorage.getItem('apiBase') || ('http://' + location.hostname + ':3000')) + '/api';
+// The Node API is reverse-proxied by Apache under <HERE>api/ (e.g. /onemarket/api/), so the
+// browser calls it same-origin — no port 3000 is exposed. See deploy/onemarket.conf
+// (ProxyPass /onemarket/api/ -> http://localhost:3000/api/).
+// Override per-env if needed: localStorage.setItem('apiBase','https://host/onemarket/api')
+const API  = localStorage.getItem('apiBase') || (HERE + 'api');
 
 // ============ AUTH ============
 function headers(extra={}) {
@@ -30,13 +31,32 @@ function toast(msg){ let s=document.querySelector('.toast-stack'); if(!s){ s=doc
   setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),250)},2400); }
 
 // ============ PRODUCT VISUALS ============
-const EMOJI={Laptop:'💻','Wireless Mouse':'🖱️','Mechanical Keyboard':'⌨️',Headphones:'🎧','Python Book':'📚','T-Shirt':'👕','Coffee Mug':'☕','RC Car':'🚗'};
-const TAGS={Laptop:'laptop','Wireless Mouse':'computer+mouse','Mechanical Keyboard':'keyboard',Headphones:'headphones','Python Book':'book','T-Shirt':'tshirt','Coffee Mug':'coffee+mug','RC Car':'toy+car'};
+// All product/hero/category photos are local files under <HERE>img/ (no external
+// dependency). Each product's `image` column holds its filename (e.g. 'laptop.jpg').
+// If a file is missing, the <img> onerror swaps in a premium emoji-on-gradient tile.
+const EMOJI={
+  'AeroBook Pro 15':'💻','Glide Wireless Mouse':'🖱️','TactileX Mechanical Keyboard':'⌨️',
+  'Aura Over-Ear Headphones':'🎧','PulseFit Smartwatch':'⌚','Python Programming':'📚',
+  'The Midnight Mystery':'📕','Home Cooking':'🥘','Bedtime Stories':'📖',
+  'Classic Cotton T-Shirt':'👕','Slim Denim Jeans':'👖','Stride Running Sneakers':'👟',
+  'Fleece Pullover Hoodie':'🧥','Ceramic Coffee Mug':'☕','Modern Table Lamp':'💡',
+  'Cotton Bed Sheet Set':'🛏️','Digital Air Fryer':'🍳','Velocity RC Car':'🚗',
+  'Building Blocks (500pc)':'🧱','Cuddly Teddy Bear':'🧸',
+  // legacy names kept for any old rows
+  'Laptop':'💻','Wireless Mouse':'🖱️','Mechanical Keyboard':'⌨️','Headphones':'🎧',
+  'Python Book':'📚','T-Shirt':'👕','Coffee Mug':'☕','RC Car':'🚗'
+};
 const GRADS=['linear-gradient(135deg,#a1c4fd,#c2e9fb)','linear-gradient(135deg,#fbc2eb,#a6c1ee)','linear-gradient(135deg,#f6d365,#fda085)','linear-gradient(135deg,#84fab0,#8fd3f4)','linear-gradient(135deg,#ffecd2,#fcb69f)','linear-gradient(135deg,#e0c3fc,#8ec5fc)','linear-gradient(135deg,#ff9a9e,#fad0c4)','linear-gradient(135deg,#4facfe,#00f2fe)'];
 function emojiFor(p){ return EMOJI[p.name]||'📦'; }
 function gradFor(p){ return GRADS[(p.id*3)%(GRADS.length-1)]||GRADS[0]; }
-function photoURL(p,w,h){ const t=TAGS[p.name]||'product'; return `https://loremflickr.com/${w||500}/${h||500}/${t}?lock=${p.id}`; }
-function imgHTML(p,w,h,cls){ return `<img src="${photoURL(p,w,h)}" onerror="this.outerHTML='<div class=&quot;emo&quot; style=&quot;height:100%;width:100%;display:flex;align-items:center;justify-content:center;font-size:${h?h*0.4:80}px;background:${gradFor(p)}&quot;>${emojiFor(p)}</div>'" alt="${p.name}">`; }
+function photoURL(p){ return HERE+'img/products/'+(p.image||p.id+'.jpg'); }
+function imgHTML(p,w,h,cls){
+  const size=h?(h*0.42|0):80;
+  // onerror is a double-quoted attribute; inner double quotes must be &quot; so they
+  // don't terminate it. The JS string inside is single-quoted.
+  const fb=`<div class=&quot;emo&quot; style=&quot;height:100%;width:100%;display:flex;align-items:center;justify-content:center;font-size:${size}px;background:${gradFor(p)};box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)&quot;>${emojiFor(p)}</div>`;
+  return `<img src="${photoURL(p)}" loading="lazy" onerror="this.outerHTML='${fb}'" alt="${p.name}">`;
+}
 function starsHTML(r){ r=r||0; let s=''; for(let i=1;i<=5;i++) s+= i<=Math.round(r)?'★':'☆'; return `<span class="stars">${s}</span>`; }
 function fakeRating(p){ return 3.6+((p.id*7)%14)/10; }
 function fakeReviews(p){ return 24+(p.id*23)%500; }
@@ -55,7 +75,7 @@ function renderHeader(active){
       <div style="position:relative;flex:1">
         <div class="h-search">
           <select id="catSel"><option>All</option><option>Electronics</option><option>Books</option><option>Clothing</option></select>
-          <input id="searchInput" autocomplete="off" placeholder="Search ShopLab" oninput="liveSearch()" onkeydown="if(event.key==='Enter')doSearch()">
+          <input id="searchInput" autocomplete="off" placeholder="Search OneMarket" oninput="liveSearch()" onkeydown="if(event.key==='Enter')doSearch()">
           <button onclick="doSearch()">🔍</button>
         </div>
         <div class="suggest" id="suggest"></div>
@@ -95,6 +115,7 @@ function renderHeader(active){
       <a href="orders.html">Track Order</a>
     </div>
   </header>
+  <div class="promo-strip"><span>🚚 <b>Free delivery</b> on orders over ₹499</span><span>↩️ Easy <b>7-day returns</b></span><span>🔒 100% secure payments</span><span>⭐ Rated <b>4.8/5</b> by 50k+ shoppers</span></div>
   <div class="overlay" id="overlay" onclick="closeCart()"></div>
   <div class="drawer" id="cartDrawer">${cartDrawerHTML()}</div>`;
   updateCartCount();
@@ -103,13 +124,13 @@ function renderFooter(){
   document.getElementById('site-footer').innerHTML=`
   <footer class="site">
     <div class="cols">
-      <div><h4>Get to Know Us</h4><a>About ShopLab</a><a>Careers</a><a>Press Releases</a><a>Blog</a></div>
-      <div><h4>Make Money</h4><a>Sell on ShopLab</a><a>Become Affiliate</a><a>Advertise</a><a>Self-Publish</a></div>
+      <div><h4>Get to Know Us</h4><a>About OneMarket</a><a>Careers</a><a>Press Releases</a><a>Blog</a></div>
+      <div><h4>Make Money</h4><a>Sell on OneMarket</a><a>Become Affiliate</a><a>Advertise</a><a>Self-Publish</a></div>
       <div><h4>Let Us Help</h4><a>Your Account</a><a>Your Orders</a><a>Shipping Rates</a><a>Returns Centre</a></div>
       <div><h4>Payment</h4><a>Credit/Debit Cards</a><a>Net Banking</a><a>UPI / Wallet</a><a>EMI Options</a></div>
     </div>
     <div class="legal">
-      🛒 ShopLab · Deliberately Vulnerable Lab for Security Education
+      🛒 OneMarket · Deliberately Vulnerable Lab for Security Education
       <div class="badge-warn">⚠️ Intentionally vulnerable — run locally only, never on the public internet</div>
     </div>
   </footer>`;

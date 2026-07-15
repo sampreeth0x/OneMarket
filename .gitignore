@@ -6,3 +6,5 @@ Thumbs.db
 # Keep the uploads folder but ignore uploaded files
 web/uploads/*
 !web/uploads/.gitkeep
+# Local Claude Code config
+.claude/

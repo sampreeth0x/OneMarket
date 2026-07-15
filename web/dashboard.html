@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Account — ShopLab</title>
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Account — OneMarket</title>
 <link rel=stylesheet href=css/style.css></head>
 <body>
 <div id="site-header"></div>
@@ -22,14 +22,12 @@ async function load(){
     <a href="cart.html">🛒 Your Cart</a>
     <a href="dashboard.html?tab=address" class="${TAB==='address'?'active':''}">🏠 Saved Addresses</a>
     <a href="dashboard.html?tab=pay" class="${TAB==='pay'?'active':''}">💳 Payment Methods</a>
-    <a href="dashboard.html?tab=security" class="${TAB==='security'?'active':''}">🔐 Security (vuln)</a>
     <a href="php/upload.php">📷 Profile Photo</a>
     <hr style="border:none;border-top:1px solid var(--line);margin:8px 0"><a href="#" onclick="logout();return false">Sign out</a>`;
   if(TAB==='profile') profileTab();
   else if(TAB==='orders') ordersTab();
   else if(TAB==='address') addressTab();
   else if(TAB==='pay') payTab();
-  else if(TAB==='security') securityTab();
 }
 function profileTab(){
   document.getElementById('content').innerHTML=`
@@ -61,11 +59,6 @@ function addressTab(){
 function payTab(){
   document.getElementById('content').innerHTML=`<h2 style="margin-bottom:16px">Payment Methods</h2>
     <div class="kv" style="max-width:420px"><span class="ic">💳</span><div class="l">Default card</div><div style="font-weight:700;margin-top:6px">•••• •••• •••• 4111</div><small style="color:var(--muted)">Expires 12/28 · Visa</small></div>`;
-}
-function securityTab(){
-  document.getElementById('content').innerHTML=`<h2 style="margin-bottom:6px">🔐 Security Info <span class="tag red">VULNERABLE</span></h2>
-    <p style="color:var(--muted);margin-bottom:14px">The <code>/api/profile</code> endpoint over-fetches data — it returns the password field in plaintext. A real app would never send this to the client.</p>
-    <pre style="background:#161b22;color:#7ee787;padding:16px;border-radius:10px;overflow:auto">${JSON.stringify(profile,null,2)}</pre>`;
 }
 load();
 </script></body></html>

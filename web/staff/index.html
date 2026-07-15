@@ -1,0 +1,103 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneMarket — Staff Portal</title>
+<link rel=stylesheet href=../css/style.css>
+<style>
+  body{background:#0d1117;color:#c9d1d9}
+  .wrap{max-width:1100px;margin:28px auto;padding:0 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#161b22;border:1px solid #30363d;border-radius:10px 10px 0 0}
+  .tag{font-size:11px;letter-spacing:.5px;background:#1f6feb;color:#fff;padding:3px 8px;border-radius:6px;font-weight:700}
+  .bar b{font-size:15px}
+  .bar small{color:#8b949e;margin-left:auto}
+  .panel{background:#161b22;border:1px solid #30363d;border-top:none;border-radius:0 0 10px 10px;padding:16px}
+  .gate{padding:30px;text-align:center}
+  .gate .ic{font-size:46px}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  th,td{border:1px solid #30363d;padding:7px 9px;text-align:left;white-space:nowrap}
+  th{background:#21262d;color:#8b949e;font-weight:600;position:sticky;top:0}
+  tr:nth-child(even) td{background:#0d1117}
+  .pw{color:#ff7b72;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .role{font-size:11px;padding:2px 7px;border-radius:6px;font-weight:700}
+  .role.admin{background:#da3633;color:#fff}
+  .role.customer{background:#1f6feb33;color:#58a6ff}
+  .count{color:#8b949e;font-size:12px;margin:10px 0}
+  .btn{font:inherit;font-size:13px;padding:8px 14px;border-radius:8px;border:1px solid #30363d;background:#21262d;color:#c9d1d9;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{background:#30363d}
+  .hint{color:#8b949e;font-size:12px;line-height:1.6}
+  .ok{color:#3fb950}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span class="tag">STAFF ONLY</span>
+    <b>OneMarket Staff Portal</b>
+    <small>internal · customers module · v3.1</small>
+  </div>
+  <div class="panel">
+    <div id="view"></div>
+  </div>
+</div>
+<script>
+  // Compute API root from current path (works at /staff/ or any subfolder deploy).
+  const HERE = location.pathname.replace(/[^/]*$/, '');        // .../staff/
+  const ROOT = HERE.replace(/staff\/$/, '/');                    // /
+  const API  = ROOT + 'api';
+
+  // --- BROKEN ACCESS CONTROL (client-side gate) ---
+  // This "admin only" check runs in the browser. It is trivially bypassed:
+  // open DevTools and run `localStorage.setItem('role','admin')` then reload,
+  // or skip the page entirely and just call the API with `X-Role: admin`.
+  // The backend /api/staff/users ALSO trusts that same X-Role header. Find this
+  // hidden page with gobuster + SecLists (word: "staff").
+  function isAdmin(){
+    try { return localStorage.getItem('role') === 'admin' || /role=admin/.test(document.cookie); }
+    catch (e) { return false; }
+  }
+
+  async function boot(){
+    if (!isAdmin()) return gate();
+    await load();
+  }
+
+  function gate(){
+    document.getElementById('view').innerHTML = `
+      <div class="gate">
+        <div class="ic">🔒</div>
+        <h2>Staff access required</h2>
+        <p class="hint">This internal portal is restricted to OneMarket staff.<br>Sign in with a staff account to continue.</p>
+        <a class="btn" href="../login.html">Staff sign in</a>
+      </div>`;
+  }
+
+  async function load(){
+    const view = document.getElementById('view');
+    view.innerHTML = '<div class="hint">Loading customer records…</div>';
+    try {
+      const r = await fetch(API + '/staff/users', { headers: { 'X-Role': 'admin' } });
+      const users = await r.json();
+      if (users.error) { view.innerHTML = '<p class="pw">Error: ' + esc(users.error) + '</p>'; return; }
+      render(users);
+    } catch (e) {
+      view.innerHTML = '<p class="pw">request failed: ' + esc(e.message) + '</p>';
+    }
+  }
+
+  function esc(s){ return String(s ?? '').replace(/[&<>]/g, c => c==='&'?'&amp;':c==='<'?'&lt;':'&gt;'); }
+
+  function render(users){
+    const cols = ['id','username','full_name','email','phone','address','role','password'];
+    const heads = { id:'#', username:'Username', full_name:'Full name', email:'Email',
+                    phone:'Phone', address:'Address', role:'Role', password:'Password (plaintext)' };
+    let h = `<p class="count">${users.length} customer record(s) — full PII + plaintext passwords</p>`;
+    h += '<table><tr>' + cols.map(c => '<th>' + heads[c] + '</th>').join('') + '</tr>';
+    h += users.map(u => '<tr>' + cols.map(c => {
+      if (c === 'password') return '<td class="pw">' + esc(u.password) + '</td>';
+      if (c === 'role')     return '<td><span class="role ' + esc(u.role) + '">' + esc(u.role) + '</span></td>';
+      return '<td>' + esc(u[c]) + '</td>';
+    }).join('') + '</tr>').join('');
+    h += '</table>';
+    document.getElementById('view').innerHTML = h;
+  }
+
+  boot();
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShopLab — Online Shopping for Electronics, Books, Clothing & More</title>
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>OneMarket — Online Shopping for Electronics, Books, Clothing & More</title>
 <link rel=stylesheet href=css/style.css>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel=stylesheet"></head>
 <body>
@@ -34,9 +34,9 @@
 <script src=js/app.js></script>
 <script>
 const SLIDES=[
-  {eyebrow:'MEGA SAVING DAYS',title:'Up to 80% off Electronics',sub:'Laptops, headphones, accessories & more. Limited time only.',img:'https://loremflickr.com/1400/500/laptop,electronics?lock=10'},
-  {eyebrow:'NEW ARRIVALS',title:'Fresh Tech, Fresh Style',sub:'Discover the latest gadgets and bestsellers landing now.',img:'https://loremflickr.com/1400/500/gadgets,technology?lock=11'},
-  {eyebrow:'FREE DELIVERY, ALWAYS',title:'On Millions of Items',sub:'Get it fast — delivered to your door at no extra cost.',img:'https://loremflickr.com/1400/500/shopping,delivery?lock=12'}
+  {eyebrow:'MEGA SAVING DAYS',title:'Up to 80% off Electronics',sub:'Laptops, headphones, accessories & more. Limited time only.',img:'img/hero/1.jpg'},
+  {eyebrow:'NEW ARRIVALS',title:'Fresh Tech, Fresh Style',sub:'Discover the latest gadgets and bestsellers landing now.',img:'img/hero/3.jpg'},
+  {eyebrow:'FREE DELIVERY, ALWAYS',title:'On Millions of Items',sub:'Get it fast — delivered to your door at no extra cost.',img:'img/hero/2.jpg'}
 ];
 let si=0;
 function renderHero(){ const s=SLIDES[si];
@@ -47,7 +47,7 @@ function renderHero(){ const s=SLIDES[si];
 }
 function hero(i){ si=(i+SLIDES.length)%SLIDES.length; renderHero(); }
 setInterval(()=>hero(si+1),5500);
-const CATS=[{n:'Electronics',e:'💻',img:'https://loremflickr.com/400/300/laptop?lock=21'},{n:'Books',e:'📚',img:'https://loremflickr.com/400/300/books?lock=22'},{n:'Clothing',e:'👕',img:'https://loremflickr.com/400/300/fashion?lock=23'},{n:'Home & Kitchen',e:'☕',img:'https://loremflickr.com/400/300/kitchen?lock=24'}];
+const CATS=[{n:'Electronics',e:'💻',img:'img/cats/electronics.jpg'},{n:'Books',e:'📚',img:'img/cats/books.jpg'},{n:'Clothing',e:'👕',img:'img/cats/clothing.jpg'},{n:'Home & Kitchen',e:'☕',img:'img/cats/home.jpg'}];
 document.getElementById('cats').innerHTML=CATS.map((c,i)=>`
   <a class="cat-tile" href="shop.html?cat=${i+1}"><div class="pic" style="background-image:url('${c.img}')"></div><div class="in"><h3>${c.n}</h3><a>Shop now →</a></div></a>`).join('');
 

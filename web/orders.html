@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Orders — ShopLab</title>
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Orders — OneMarket</title>
 <link rel=stylesheet href=css/style.css></head>
 <body>
 <div id="site-header"></div>
@@ -6,15 +6,6 @@
   <div class="panel">
     <h2>Your Orders</h2>
     <div id="orders"></div>
-    <div style="background:linear-gradient(135deg,#fff8ef,var(--card2));border:1px solid #f5e6c8;border-radius:12px;padding:18px;margin-top:20px">
-      <h3 style="color:#b06000;margin-bottom:6px">🔓 IDOR Lab — view ANY user's orders</h3>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">The orders API trusts the user id in the URL instead of your session. Enter another user's id to read their orders.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input id=uid placeholder="user id (1=admin, 2=sam, 3=priya)" style="padding:9px;border:1px solid var(--line2);border-radius:8px;background:var(--card);width:240px">
-        <button class="btn btn-orange" onclick="idor()">Load that user's orders</button>
-      </div>
-      <pre id="other" style="margin-top:12px"></pre>
-    </div>
   </div>
   <div class="panel">
     <h2>Order Stats</h2>
@@ -54,8 +45,5 @@ async function load(){
       <div class="kv"><span class="ic">🚚</span><div class="v">${o.filter(x=>x.status!=='Delivered').length}</div><div class="l">In Transit</div></div>
     </div>`;
 }
-async function idor(){ const id=document.getElementById('uid').value;
-  const r=await (await fetch(API+'/orders/'+id)).json();
-  document.getElementById('other').textContent=JSON.stringify(r,null,2); }
 load();
 </script></body></html>
