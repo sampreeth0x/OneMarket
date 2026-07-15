@@ -11,7 +11,7 @@
 #         reverse-proxy vhost, registers the onemarket-api systemd service, and
 #         opens LAN-only firewall ports. (Re-runnable: reuses the saved DB
 #         password and skips re-importing the schema if products already exist.)
-#   [2/2] deploy/ubuntu-dns.sh   — sets up dnsmasq so http://onemarket/ resolves
+#   [2/2] deploy/ubuntu-dns.sh   — sets up dnsmasq so http://onemarket.com/ resolves
 #         to this server across the LAN (then you set router DHCP DNS once).
 #
 # After this, the site is live and auto-starts on boot. To run the API in the
@@ -38,7 +38,7 @@ printf '====================================\n'
 printf '\n>> [1/2] System setup: packages, DB, Apache, systemd, firewall\n'
 bash "$SETUP"
 
-printf '\n>> [2/2] Local DNS: dnsmasq -> http://onemarket/ on the LAN\n'
+printf '\n>> [2/2] Local DNS: dnsmasq -> http://onemarket.com/ on the LAN\n'
 bash "$DNS" || printf '!! DNS setup did not complete — the site still works by IP (http://<server-ip>/).\n'
 
 LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
@@ -46,7 +46,7 @@ printf '\n====================================\n'
 printf ' Install complete.\n'
 printf '====================================\n'
 cat <<EOF
-  Website : http://${LAN_IP:-<server-ip>}/   (or http://onemarket/ after the router DNS step below)
+  Website : http://${LAN_IP:-<server-ip>}/   (or http://onemarket.com/ after the router DNS step below)
   API     : http://${LAN_IP:-<server-ip>}/api/products
   Logins  : admin/admin123   sam/password   priya/priya123
 
@@ -54,7 +54,7 @@ cat <<EOF
   To start it in the foreground instead:
       sudo systemctl stop onemarket-api && sudo bash start.sh
 
-  ONE step left so http://onemarket/ works from OTHER devices:
+  ONE step left so http://onemarket.com/ works from OTHER devices:
       set your router's DHCP DNS server to ${LAN_IP:-<server-ip>}
       then renew DHCP on each device (toggle Wi-Fi / ipconfig /renew).
 EOF

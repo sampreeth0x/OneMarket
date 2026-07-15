@@ -21,7 +21,7 @@
 #   bash start.sh               # if passwordless sudo is configured
 #   sudo bash start.sh install  # one-shot full install (packages+DB+Apache+DNS)
 #   sudo bash start.sh deploy   # sync web/ + node-api/ to the server & restart API
-#   sudo bash start.sh dns      # set up dnsmasq so http://onemarket/ resolves on the LAN
+#   sudo bash start.sh dns      # set up dnsmasq so http://onemarket.com/ resolves on the LAN
 #   bash start.sh --help        # show this help
 #
 # Compatible with: Ubuntu 22.04+, MySQL 8, Apache2, Node.js 16+.
@@ -424,10 +424,11 @@ cmd_deploy() {
 }
 
 # -----------------------------------------------------------------------------
-# DNS mode: set up dnsmasq so the LAN can resolve the bare name `onemarket` ->
-# this server (Option 2). Delegates to deploy/ubuntu-dns.sh, which handles the
-# Ubuntu 22.04 systemd-resolved/port-53 wrinkle and prints the router step.
-# Must run as root (installs packages, reconfigures DNS, edits firewall).
+# DNS mode: set up dnsmasq so the LAN can resolve `onemarket.com` (a PRIVATE
+# lab name, not the public internet domain) -> this server. Delegates to
+# deploy/ubuntu-dns.sh, which handles the Ubuntu 22.04 systemd-resolved/port-53
+# wrinkle and prints the router step. Must run as root (installs packages,
+# reconfigures DNS, edits firewall).
 # -----------------------------------------------------------------------------
 cmd_dns() {
   [[ ${EUID} -eq 0 ]] || { log_err "dns must run as root — try: sudo bash start.sh dns"; exit 1; }
@@ -461,8 +462,8 @@ ensure_node_deps() {
 # -----------------------------------------------------------------------------
 _print_urls() {
   printf '\nAPI:\n  http://127.0.0.1:%s/api\n' "$API_PORT"
-  printf '\nWebsite:\n  http://onemarket/    (add a LAN DNS/hosts entry, or use http://onemarket.local)\n'
-  printf '          http://%s/\n' "${LAN_IP:-localhost}"
+  printf '\nWebsite:\n  http://%s/    (after: sudo bash start.sh dns)\n' "${LAN_IP:-localhost}"
+  printf '          http://onemarket.com/   (LAN-only name, once DNS is set up)\n'
 }
 
 _usage() {
